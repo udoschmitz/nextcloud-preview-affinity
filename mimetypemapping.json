@@ -1,0 +1,5 @@
+{
+	"afphoto": ["application/x-affinity-photo"],
+	"afdesign": ["application/x-affinity-design"],
+	"afpub": ["application/x-affinity-publisher"]
+}

@@ -1,0 +1,12 @@
+# Example: extend official Nextcloud image with Affinity previews.
+# Adjust NEXTCLOUD_BASE_TAG to your major line (e.g. 33-apache).
+
+ARG NEXTCLOUD_BASE_TAG=33-apache
+FROM nextcloud:${NEXTCLOUD_BASE_TAG}
+
+COPY Affinity.php /usr/src/nextcloud/lib/private/Preview/Affinity.php
+COPY patch_preview_manager_affinity.php /tmp/patch_preview_manager_affinity.php
+RUN php /tmp/patch_preview_manager_affinity.php && rm -f /tmp/patch_preview_manager_affinity.php
+
+# Merge mimetype mapping into your mounted config (see README), or ship a custom image
+# that copies config/mimetypemapping.json into the right place at runtime.
