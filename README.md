@@ -1,5 +1,7 @@
 # Nextcloud preview: Affinity (.afphoto, .afdesign, .afpub)
 
+**Repository:** [github.com/udoschmitz/nextcloud-preview-affinity](https://github.com/udoschmitz/nextcloud-preview-affinity)
+
 Generates thumbnails in Nextcloud for **Affinity** documents by extracting the **embedded PNG** that Affinity stores when **“Save thumbnails with documents”** is enabled.
 
 - **License:** [AGPL-3.0](LICENSE) (same as Nextcloud core integration path used here)
