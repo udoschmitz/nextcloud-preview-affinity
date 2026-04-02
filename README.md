@@ -21,6 +21,8 @@ Generates thumbnails in Nextcloud for **Affinity** documents by extracting the *
 | `patch_preview_manager_affinity.php` | Registers the provider in `lib/private/PreviewManager.php` (idempotent) |
 | `mimetypemapping.json` | Snippet to merge into Nextcloud `config/mimetypemapping.json` |
 | `Dockerfile.example` | Minimal image extension |
+| `docs/PREVIEW_AFFINITY.md` | Full technical reference (install, `config.php`, troubleshooting) |
+| `AGENTS.md` | Short orientation for AI / maintainers (Cursor) |
 
 ## Important caveat
 
@@ -47,6 +49,16 @@ Nextcloud does not offer a stable public API to register **core** preview provid
    ```
 
    Then run your usual preview generation (`preview:pre-generate` / `preview:generate-all`) as needed.
+
+## `config.php`: preview provider whitelist
+
+If you use **`enabledPreviewProviders`** (explicit allow-list of preview classes), add exactly:
+
+```php
+'OC\\Preview\\Affinity',
+```
+
+If this entry is missing, thumbnails will not generate even though `PreviewManager.php` was patched. See `docs/PREVIEW_AFFINITY.md` for details and other troubleshooting.
 
 ## Non-Docker installs
 
