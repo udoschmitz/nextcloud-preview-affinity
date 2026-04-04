@@ -1,6 +1,6 @@
 # Affinity previews in Nextcloud (technical reference)
 
-**Formats:** `.afphoto`, `.afdesign`, `.afpub`  
+**Formats:** `.af` (Affinity 3), `.afphoto`, `.afdesign`, `.afpub` (Affinity 2)
 **Upstream repo:** [github.com/udoschmitz/nextcloud-preview-affinity](https://github.com/udoschmitz/nextcloud-preview-affinity)
 
 ## Behaviour in production
@@ -16,9 +16,10 @@ With **Save thumbnails with documents** enabled in Affinity and documents re-sav
 
 - **Provider class:** `OC\Preview\Affinity` in `Affinity.php`.
 - **MIME types:**
-  - `application/x-affinity-photo`
-  - `application/x-affinity-design`
-  - `application/x-affinity-publisher`
+  - `application/x-affinity` (Affinity 3, `.af`)
+  - `application/x-affinity-photo` (Affinity 2, `.afphoto`)
+  - `application/x-affinity-design` (Affinity 2, `.afdesign`)
+  - `application/x-affinity-publisher` (Affinity 2, `.afpub`)
 - **Mapping:** merge `mimetypemapping.json` from this repo into Nextcloud `config/mimetypemapping.json`.
 - **Registration:** Nextcloud core does not expose a supported API for extra **core** preview providers. This project patches `lib/private/PreviewManager.php` at **image build time** (see `patch_preview_manager_affinity.php`), inserting `registerCoreProvider` immediately after the existing **Krita** registration (same pattern as many custom Docker layers).
 
@@ -59,12 +60,14 @@ Then run your usual preview jobs (`preview:pre-generate`, `preview:generate-all`
 |--------|----------------|
 | No preview | Thumbnails disabled in Affinity or file never re-saved. |
 | No preview, patch OK | `enabledPreviewProviders` missing `OC\Preview\Affinity`. |
-| Wrong MIME | Mapping not merged or `occ maintenance:mimetype:*` not run. |
+| Wrong MIME / `.af` not recognized | Mapping not merged or `occ maintenance:mimetype:*` not run. Ensure `mimetypemapping.json` includes the `af` entry. |
 | Patch fails after NC upgrade | Krita anchor line changed; update `patch_preview_manager_affinity.php`. |
 
-## Related monorepo
+## Related repositories
 
 A sibling checkout may exist as **`Apple-Freiheit`** (`server-config/nextcloud/`) with the same `Affinity.php` idea plus **other** providers (Blender, Clip Studio) and a **combined** `patch_preview_manager.php`. This repository is **Affinity-only** and is intended to be self-contained for GitHub and for Cursor when opened alone.
+
+A **workspace repo** (`nextcloud-preview-providers`) may also exist as a git-submodule umbrella covering all three providers (Affinity, Blender, Clip Studio) for combined development in Cursor.
 
 ## Credits
 

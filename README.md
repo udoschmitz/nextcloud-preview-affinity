@@ -1,8 +1,10 @@
-# Nextcloud preview: Affinity (.afphoto, .afdesign, .afpub)
+# Nextcloud preview: Affinity (.af, .afphoto, .afdesign, .afpub)
 
 **Repository:** [github.com/udoschmitz/nextcloud-preview-affinity](https://github.com/udoschmitz/nextcloud-preview-affinity)
 
-Generates thumbnails in Nextcloud for **Affinity** documents by extracting the **embedded PNG** that Affinity stores when **“Save thumbnails with documents”** is enabled.
+Generates thumbnails in Nextcloud for **Affinity** documents by extracting the **embedded PNG** that Affinity stores when **”Save thumbnails with documents”** is enabled.
+
+Supports **Affinity 2** (`.afphoto`, `.afdesign`, `.afpub`) and **Affinity 3** (`.af`, unified format).
 
 - **License:** [AGPL-3.0](LICENSE) (same as Nextcloud core integration path used here)
 - **Credit:** approach inspired by [uechi.io – Affinity thumbnail](https://uechi.io/blog/affinity-thumbnail/)
@@ -19,7 +21,7 @@ Generates thumbnails in Nextcloud for **Affinity** documents by extracting the *
 |------|---------|
 | `Affinity.php` | Core preview provider (`OC\Preview\Affinity`) |
 | `patch_preview_manager_affinity.php` | Registers the provider in `lib/private/PreviewManager.php` (idempotent) |
-| `mimetypemapping.json` | Snippet to merge into Nextcloud `config/mimetypemapping.json` |
+| `mimetypemapping.json` | Snippet to merge into Nextcloud `config/mimetypemapping.json` (covers `.af`, `.afphoto`, `.afdesign`, `.afpub`) |
 | `Dockerfile.example` | Minimal image extension |
 | `docs/PREVIEW_AFFINITY.md` | Full technical reference (install, `config.php`, troubleshooting) |
 | `AGENTS.md` | Short orientation for AI / maintainers (Cursor) |
@@ -71,7 +73,7 @@ You would need to:
 ## Troubleshooting
 
 - **No preview:** file likely has no embedded PNG → enable Affinity thumbnails and re-save.
-- **Wrong MIME:** ensure `mimetypemapping.json` is merged and `occ maintenance:mimetype:*` was run.
+- **Wrong MIME for `.af`:** ensure `mimetypemapping.json` is merged (includes the `af` entry) and `occ maintenance:mimetype:*` was run.
 - **Upgrade broke patch:** regenerate patch anchor from your new `PreviewManager.php` or open an issue with the NC version.
 
 ## Contributing

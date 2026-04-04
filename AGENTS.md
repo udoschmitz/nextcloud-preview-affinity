@@ -2,7 +2,10 @@
 
 ## Purpose
 
-Nextcloud previews for **Affinity** files (`.afphoto`, `.afdesign`, `.afpub`) by reading an **embedded PNG** when **Save thumbnails with documents** is enabled in Affinity.
+Nextcloud previews for **Affinity** files by reading an **embedded PNG** when **Save thumbnails with documents** is enabled in Affinity.
+
+- **Affinity 2:** `.afphoto`, `.afdesign`, `.afpub` → MIME `application/x-affinity-{photo,design,publisher}`
+- **Affinity 3:** `.af` (unified format) → MIME `application/x-affinity`
 
 ## File map
 

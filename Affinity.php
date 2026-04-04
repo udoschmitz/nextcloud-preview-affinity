@@ -21,7 +21,9 @@ use Psr\Log\LoggerInterface;
 
 class Affinity extends ProviderV2 {
 	public function getMimeType(): string {
-		return '/application\/x-affinity-(?:photo|design|publisher)/';
+		// Affinity 2: .afphoto / .afdesign / .afpub  →  application/x-affinity-{photo,design,publisher}
+		// Affinity 3: .af (unified format)           →  application/x-affinity
+		return '/application\/x-affinity(?:-(?:photo|design|publisher))?/';
 	}
 
 	public function getThumbnail(File $file, int $maxX, int $maxY): ?IImage {
