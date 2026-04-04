@@ -4,9 +4,13 @@
 ARG NEXTCLOUD_BASE_TAG=33-apache
 FROM nextcloud:${NEXTCLOUD_BASE_TAG}
 
+# Copy provider to both source tree and runtime path.
+# /usr/src/nextcloud is used by the official entrypoint on first install.
+# /var/www/html is the live path when it is a bind-mounted volume.
 COPY Affinity.php /usr/src/nextcloud/lib/private/Preview/Affinity.php
+COPY Affinity.php /var/www/html/lib/private/Preview/Affinity.php
+
 COPY patch_preview_manager_affinity.php /tmp/patch_preview_manager_affinity.php
 RUN php /tmp/patch_preview_manager_affinity.php && rm -f /tmp/patch_preview_manager_affinity.php
 
-# Merge mimetype mapping into your mounted config (see README), or ship a custom image
-# that copies config/mimetypemapping.json into the right place at runtime.
+# Merge mimetypemapping.json into your bind-mounted config/ at runtime (see README).

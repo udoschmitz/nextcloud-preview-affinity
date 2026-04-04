@@ -5,42 +5,63 @@ declare(strict_types=1);
 /**
  * Idempotently register the Affinity preview provider in Nextcloud core PreviewManager.
  *
- * Run during Docker image build against /usr/src/nextcloud (before the app volume exists).
+ * Patches both /usr/src/nextcloud (image build) and /var/www/html (runtime volume),
+ * skipping whichever path does not exist.
+ *
+ * Supports Affinity 2 (.afphoto/.afdesign/.afpub) and Affinity 3 (.af).
+ *
+ * Idempotency check matches the full insertion string — a changed regex will
+ * trigger a re-patch rather than being silently kept.
  *
  * @license AGPL-3.0-or-later
  */
 
-$target = '/usr/src/nextcloud/lib/private/PreviewManager.php';
-$source = @file_get_contents($target);
-if ($source === false) {
-	fwrite(STDERR, "Failed to read {$target}\n");
-	exit(1);
-}
-
-if (strpos($source, "Preview\\Affinity::class") !== false) {
-	echo "Affinity provider already registered, skipping patch.\n";
-	exit(0);
-}
+$targets = [
+	'/usr/src/nextcloud/lib/private/PreviewManager.php',
+	'/var/www/html/lib/private/PreviewManager.php',
+];
 
 $anchor = "\t\t\$this->registerCoreProvider(Preview\\Krita::class, '/application\\/x-krita/');";
 $insertion = $anchor . "\n"
-	. "\t\t\$this->registerCoreProvider(Preview\\Affinity::class, '/application\\/x-affinity-(?:photo|design|publisher)/');";
+	. "\t\t\$this->registerCoreProvider(Preview\\Affinity::class, '/application\\/x-affinity(?:-(?:photo|design|publisher))?/');";
 
-if (strpos($source, $anchor) === false) {
-	fwrite(STDERR, "Patch anchor not found in PreviewManager.php (Nextcloud version mismatch?)\n");
-	exit(1);
+$alreadyPatched = true;
+
+foreach ($targets as $target) {
+	if (!file_exists($target)) {
+		continue;
+	}
+
+	$source = @file_get_contents($target);
+	if ($source === false) {
+		fwrite(STDERR, "Failed to read {$target}\n");
+		exit(1);
+	}
+
+	// Check for the exact insertion string — prevents stale regex from being kept silently.
+	if (strpos($source, $insertion) !== false) {
+		continue;
+	}
+
+	$alreadyPatched = false;
+
+	if (strpos($source, $anchor) === false) {
+		fwrite(STDERR, "Patch anchor not found in {$target} (Nextcloud version mismatch?)\n");
+		exit(1);
+	}
+
+	$patched = str_replace($anchor, $insertion, $source, $count);
+	if ($count !== 1) {
+		fwrite(STDERR, "Expected exactly one anchor match in {$target}, got {$count}\n");
+		exit(1);
+	}
+
+	if (@file_put_contents($target, $patched) === false) {
+		fwrite(STDERR, "Failed to write patched {$target}\n");
+		exit(1);
+	}
 }
 
-$patched = str_replace($anchor, $insertion, $source, $count);
-if ($count !== 1) {
-	fwrite(STDERR, "Expected exactly one anchor match, got {$count}\n");
-	exit(1);
-}
-
-$result = @file_put_contents($target, $patched);
-if ($result === false) {
-	fwrite(STDERR, "Failed to write patched PreviewManager.php\n");
-	exit(1);
-}
-
-echo "PreviewManager patched: Affinity provider registered.\n";
+echo $alreadyPatched
+	? "PreviewManager already patched for Affinity, skipping.\n"
+	: "PreviewManager patched for Affinity successfully.\n";
